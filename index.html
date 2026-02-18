@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Word Finder</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+    #results {
+      padding: 10px;
+      background: #f5f5f5;
+      border-radius: 5px;
+      min-height: 40px;
+      white-space: pre-line;
+    }
+    .count {
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Word Finder (substring search)</h2>
+  <p>Type anything — finds all words from <b>words.txt</b> that contain your text.</p>
+
+  <input id="search" placeholder="Example: he → hello, the, other">
+
+  <div class="count" id="count"></div>
+  <div id="results">Loading word list...</div>
+
+  <script>
+    let words = [];
+
+    // Load words.txt
+    fetch("/google-10000-english.txt")
+      .then(res => res.text())
+      .then(text => {
+        words = text.split(/\r?\n/).filter(w => w.trim().length > 0);
+        document.getElementById("results").textContent =
+          "Loaded " + words.length + " words.";
+      })
+      .catch(() => {
+        document.getElementById("results").textContent =
+          "Error loading words.txt";
+      });
+
+    // Search handler
+    document.getElementById("search").addEventListener("input", function () {
+      const query = this.value.toLowerCase();
+      const resultsBox = document.getElementById("results");
+      const countBox = document.getElementById("count");
+
+      if (query === "") {
+        resultsBox.textContent = "Type something to search.";
+        countBox.textContent = "";
+        return;
+      }
+
+      const matches = words.filter(w => w.toLowerCase().includes(query));
+
+      if (matches.length === 0) {
+        resultsBox.textContent = "No matches found.";
+        countBox.textContent = "";
+      } else {
+        resultsBox.textContent = matches.join("\n");
+        countBox.textContent = matches.length + " match(es)";
+      }
+    });
+  </script>
+
+</body>
+</html>
